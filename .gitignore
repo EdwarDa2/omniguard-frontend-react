@@ -29,3 +29,10 @@ contexto/
 
 .env
 *.env
+
+# Secretos y credenciales locales (Checklist 4.1)
+.env.*
+*.key
+*.pem
+*.crt
+!.env.example

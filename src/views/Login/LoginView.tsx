@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/store/useAuthStore'
+import { loginSchema } from '@/schemas/auth.schema'
 import { Shield, Lock, User, AlertCircle, ArrowRight } from 'lucide-react'
 
 export const LoginView: React.FC = () => {
@@ -10,13 +11,23 @@ export const LoginView: React.FC = () => {
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [validationError, setValidationError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/dashboard'
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!username || !password || isSubmitting) return
+    if (isSubmitting) return
+
+    // Control 1: validación estricta con Zod antes de enviar credenciales.
+    const parsed = loginSchema.safeParse({ username, password })
+    if (!parsed.success) {
+      setValidationError(parsed.error.issues[0]?.message ?? 'Entrada inválida')
+      return
+    }
+    setValidationError('')
+    clearError()
 
     setIsSubmitting(true)
     try {
@@ -61,10 +72,10 @@ export const LoginView: React.FC = () => {
             </span>
           </div>
 
-          {error && (
+          {(validationError || error) && (
             <div className="mb-6 p-3.5 rounded-lg bg-rose-950/40 border border-rose-500/40 flex items-start gap-3 text-rose-300 text-xs">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{validationError || error}</span>
             </div>
           )}
 
@@ -80,6 +91,7 @@ export const LoginView: React.FC = () => {
                   value={username}
                   onChange={(e) => {
                     clearError()
+                    setValidationError('')
                     setUsername(e.target.value)
                   }}
                   required
@@ -101,6 +113,7 @@ export const LoginView: React.FC = () => {
                   value={password}
                   onChange={(e) => {
                     clearError()
+                    setValidationError('')
                     setPassword(e.target.value)
                   }}
                   required
