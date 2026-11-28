@@ -13,11 +13,21 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { settingsService } from '@/services/settings/settings.service'
 import type { NotificationSettingsResponse } from '@/types/settings.types'
 
-interface NotificationsFormProps {
+export interface NotificationValidators {
+  /** Devuelve null si el valor es válido, o el mensaje de error Zod. */
+  validateWebhook?: (value: string) => string | null
+  validateChatIds?: (value: string) => string | null
+}
+
+interface NotificationsFormProps extends NotificationValidators {
   initialData?: NotificationSettingsResponse
 }
 
-const NotificationsForm: React.FC<NotificationsFormProps> = ({ initialData }) => {
+const NotificationsForm: React.FC<NotificationsFormProps> = ({
+  initialData,
+  validateWebhook,
+  validateChatIds,
+}) => {
   const queryClient = useQueryClient()
 
   // Discord state
@@ -72,6 +82,12 @@ const NotificationsForm: React.FC<NotificationsFormProps> = ({ initialData }) =>
 
   // Guardar webhook de Discord
   const handleSaveDiscord = async () => {
+    // Control 1: validación Zod del webhook antes de enviarlo al backend.
+    const invalid = validateWebhook?.(discordWebhook)
+    if (invalid) {
+      setDiscordTestMsg(invalid)
+      return
+    }
     try {
       await settingsService.updateDiscord(discordWebhook)
       setIsDiscordConfigured(true)
@@ -98,6 +114,12 @@ const NotificationsForm: React.FC<NotificationsFormProps> = ({ initialData }) =>
 
   // Guardar Chat IDs de Telegram
   const handleSaveTelegram = async () => {
+    // Control 1: validación Zod de los chat IDs antes de enviarlos.
+    const invalid = validateChatIds?.(telegramChatIds)
+    if (invalid) {
+      setTelegramTestMsg(invalid)
+      return
+    }
     try {
       await settingsService.updateTelegram(telegramChatIds)
       setIsTelegramConfigured(true)
@@ -399,7 +421,7 @@ const NotificationsForm: React.FC<NotificationsFormProps> = ({ initialData }) =>
   )
 }
 
-export const NotificationsTab: React.FC = () => {
+export const NotificationsTab: React.FC<NotificationValidators> = (validators) => {
   // Consulta de configuración desde el backend
   const { data, isLoading } = useQuery({
     queryKey: ['notification-settings'],
@@ -416,7 +438,14 @@ export const NotificationsTab: React.FC = () => {
     )
   }
 
-  return <NotificationsForm key={data ? 'ready' : 'loading'} initialData={data} />
+  return (
+    <NotificationsForm
+      key={data ? 'ready' : 'loading'}
+      initialData={data}
+      validateWebhook={validators.validateWebhook}
+      validateChatIds={validators.validateChatIds}
+    />
+  )
 }
 
 export default NotificationsTab
