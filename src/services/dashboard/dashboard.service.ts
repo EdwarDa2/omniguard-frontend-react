@@ -1,5 +1,5 @@
 import apiClient from '@/services/api/client'
-import type { DashboardStatsResponse } from '@/types/dashboard.types'
+import type { DashboardOpenPortsResponse, DashboardStatsResponse } from '@/types/dashboard.types'
 
 /**
  * Servicio para consultar las métricas y telemetría en tiempo real del SOC.
@@ -16,6 +16,16 @@ export const dashboardService = {
     if (since) params.since = since
     const response = await apiClient.get<DashboardStatsResponse>('/dashboard/stats', {
       params: Object.keys(params).length > 0 ? params : undefined,
+    })
+    return response.data
+  },
+
+  /**
+   * Obtiene el listado de puertos TCP IPv4 abiertos reportados por el sensor activo.
+   */
+  async getOpenPorts(sensorId?: string): Promise<DashboardOpenPortsResponse> {
+    const response = await apiClient.get<DashboardOpenPortsResponse>('/dashboard/open-ports', {
+      params: sensorId ? { sensor_id: sensorId } : undefined,
     })
     return response.data
   },

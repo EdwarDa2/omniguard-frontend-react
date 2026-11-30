@@ -39,3 +39,19 @@ export interface DashboardStatsResponse {
   trafficActivity: TrafficActivity
   recentAlerts: RecentAlertDto[]
 }
+
+export interface OpenPortEntry {
+  port: number
+  address: string
+  protocol: string
+  service: string
+  riskLevel: 'HIGH' | 'MEDIUM' | 'LOW' | string
+}
+
+export interface DashboardOpenPortsResponse {
+  sensorId: string
+  totalOpenPorts: number
+  listAvailable: boolean
+  notice: string | null
+  ports: OpenPortEntry[]
+}

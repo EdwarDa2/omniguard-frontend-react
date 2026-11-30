@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { KpiCard } from './components/KpiCard'
+import { OpenPortsModal } from './components/OpenPortsModal'
 import { TrafficChart } from './components/TrafficChart'
 import { RecentAlertsTable } from './components/RecentAlertsTable'
 import { useDashboardStats } from '@/hooks/useDashboardStats'
@@ -11,6 +12,7 @@ import styles from './DashboardView.module.css'
 export const DashboardView: React.FC = () => {
   const queryClient = useQueryClient()
   const [isResetting, setIsResetting] = useState(false)
+  const [isOpenPortsModalOpen, setIsOpenPortsModalOpen] = useState(false)
   const { data, isLoading, isError, refetch, isFetching } = useDashboardStats()
 
   const handleResetSession = () => {
@@ -74,6 +76,8 @@ export const DashboardView: React.FC = () => {
           title={kpis.openPorts.title}
           value={kpis.openPorts.value}
           level={kpis.openPorts.level}
+          onClick={() => setIsOpenPortsModalOpen(true)}
+          hint="Click para ver puertos TCP IPv4"
         />
         <KpiCard
           title={kpis.activeThreats.title}
@@ -133,6 +137,12 @@ export const DashboardView: React.FC = () => {
         </div>
         <RecentAlertsTable alerts={recentAlerts} />
       </section>
+
+      <OpenPortsModal
+        isOpen={isOpenPortsModalOpen}
+        onClose={() => setIsOpenPortsModalOpen(false)}
+        sensorId={trafficActivity.sensorId}
+      />
     </div>
   )
 }
