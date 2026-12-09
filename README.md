@@ -90,14 +90,16 @@ La consola implementa un hook personalizado (`useAlertStream`) que se suscribe a
 
 ---
 
-## 7. Variables de Entorno y Configuración
+## 7. Despliegue en Producción (DigitalOcean) y Ejecución con Lanzador
 
-El archivo `.env` permite definir los destinos de red para los entornos de desarrollo y producción:
+La consola web se encuentra desplegada en **DigitalOcean** (`http://165.227.121.157`) servida por Nginx con proxy inverso hacia el backend `omniguard-core-java`. En los equipos de usuario y evaluación se abre de forma nativa mediante el ejecutable de escritorio `OmniGuard-SOC.exe` (empaquetado en `OmniGuard-SOC-Setup.exe`), el cual arranca en segundo plano el sensor `omniguard-sensor.exe` y apunta la interfaz a `http://165.227.121.157/?sensor_id=<COMPUTERNAME>`.
 
-| Variable | Tipo | Valor Predeterminado | Descripción |
+El archivo `.env` permite parametrizar los destinos de red en compilación (por defecto utiliza rutas relativas `/api/v1` resueltas por Nginx):
+
+| Variable | Tipo | Valor en Producción (DigitalOcean) | Descripción |
 | :--- | :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | String | `http://localhost:8080` | URL base de la API REST del Core Java. |
-| `VITE_SSE_STREAM_URL` | String | `http://localhost:8080/api/v1/alerts/stream` | URL del endpoint de transmisión Server-Sent Events. |
+| `VITE_API_BASE_URL` | String | `http://165.227.121.157/api/v1` (o `/api/v1` vía Nginx) | URL base de la API REST del Core Java desplegado en DigitalOcean. |
+| `VITE_SSE_STREAM_URL` | String | `http://165.227.121.157/api/v1/alerts/stream` | URL del endpoint de transmisión Server-Sent Events. |
 
 ---
 
@@ -143,11 +145,11 @@ omniguard-frontend-react/
 npm install
 ```
 
-### 9.2. Ejecución en Modo de Desarrollo
+### 9.2. Ejecución en Modo de Desarrollo (Opcional)
 ```powershell
 npm run dev
 ```
-La aplicación iniciará en `http://localhost:5173`.
+Para uso operativo en producción, la consola se consume directamente desde el servidor en DigitalOcean (`http://165.227.121.157`) o a través del ejecutable `OmniGuard-SOC.exe`.
 
 ### 9.3. Verificación de Tipos y Compilación de Producción
 ```powershell
